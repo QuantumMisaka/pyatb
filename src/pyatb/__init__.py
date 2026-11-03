@@ -15,10 +15,28 @@ def _should_skip_runtime_init() -> bool:
 
 
 class _NoOpTimer:
+    """Stand-in used before ``initialize_runtime`` installs the real timer.
+
+    Every method the runtime ``timer`` exposes must exist here: input parsing
+    calls ``timer.start`` / ``timer.end`` even when the runtime was never
+    initialized (for example in a contract-preflight subprocess), and a missing
+    attribute surfaces as ``AttributeError: '_NoOpTimer' object has no
+    attribute 'start'`` instead of the parser's own diagnosis.
+    """
+
     def program_start(self):
         return None
 
     def program_end(self):
+        return None
+
+    def moment(self, description):
+        return None
+
+    def start(self, class_name, description):
+        return None
+
+    def end(self, class_name, description):
         return None
 
     def print_all(self):
